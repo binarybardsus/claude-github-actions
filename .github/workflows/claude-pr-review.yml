@@ -1,0 +1,58 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Review PR with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are reviewing this pull request. Use ONLY `gh pr view` and `gh pr diff`
+            to read the PR. Do not explore the rest of the codebase: base your review
+            on the diff and on CLAUDE.md. Keep the comment concise.
+
+            Then post ONE comment on the PR with `gh pr comment` using this structure:
+
+            ## 🤖 Claude PR Review
+
+            ### What this PR does
+            A short, plain-language summary of what you understand the change to do and why.
+
+            ### Findings
+            Bugs, risks, security issues, or missing tests, each with the file and line.
+            Say "No issues found" if there are none. Skip pure style nitpicks.
+
+            ### Recommendation
+            Start with exactly one of:
+            - ✅ **Merge**: safe to merge as is
+            - ⚠️ **Merge after changes**: small fixes needed first
+            - ❌ **Do not merge**: serious problems
+            Then give a one or two sentence reason.
+          claude_args: |
+            --allowed-tools "Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --max-turns 5
+            --model claude-sonnet-5-5
