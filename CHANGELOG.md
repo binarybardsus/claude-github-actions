@@ -1,3 +1,12 @@
+# [1.4.0](https://github.com/binarybardsus/claude-github-actions/compare/v1.3.0...v1.4.0) (2026-12-14)
+
+
+### Features
+
+* release with trips ([c1955eb](https://github.com/binarybardsus/claude-github-actions/commit/c1955eb2da43132853bde03562cc6e6ee1ca38d8))
+
+
+
 # [1.3.0](https://github.com/binarybardsus/claude-github-actions/compare/v1.2.0...v1.3.0) (2026-12-13)
 
 
